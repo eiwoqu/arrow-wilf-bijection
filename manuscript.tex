@@ -1,0 +1,366 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Sn}{\mathfrak S_n}
+\newcommand{\Fix}{\operatorname{Fix}}
+\newcommand{\Av}{\operatorname{Av}}
+\newcommand{\subw}[2]{#1|_{#2}}
+\newcommand{\hpi}{\widehat\pi}
+\title{A one-letter bijection for fixed-point subword transfer}
+\author{}
+\date{}
+\setlength{\emergencystretch}{1.5em}
+\begin{document}
+\maketitle
+\paragraph{Priority correction and scope (24 October 2026).}
+C2 was publicly proved before this investigation in the-omega-institute/trureturing
+PR \#9968, merged on 25 September 2026 \cite{Prior}.
+At the time of the 24 October correction we had read its fixed source but had not
+rebuilt it. On 25 October all sixteen relevant prior modules were locally rebuilt
+with their pinned Lean and Mathlib versions.
+The general fiber counts and existence statements below also follow by elementary
+arguments from its pointwise identities. The subject of this note is the particular
+one-letter algorithm and its explicit inverse, not a first resolution of C2.
+Its historical novelty remains subject to the bounded comparison in Section~\ref{sec:scope}.
+
+
+\paragraph{Public comparison updated 21 December 2026.}
+Johnson's November 2026 account \cite{Johnson} gives the same factorial
+single sum as the counting specialization discussed here and explicitly gives
+no direct bijection. Its double sum is termwise the earlier project's sum
+after the triangular change of variables $j=p$, $i=p-a$.
+The single-sum formula and these algebraic reductions are therefore overlapping
+public material. The proposed contribution remains the particular reversible
+one-letter rule and its implementation. No public-priority claim follows from
+a local completion date. An equivalent classical construction has not been
+excluded by the bounded comparison.
+
+\begin{abstract}
+We give a one-letter bijection between words with no high-label singleton
+in their Foata factorization and words whose prefix before the first low
+label has no singleton. It preserves the entire low-label subword.
+Deleting and reinserting a fixed point then gives a linear-time bijection
+on permutations: the greatest Foata-inverse fixed point \(m\) is sent to
+the least one \(n+1-m\), with exact transfer of the corresponding low
+subword to the high subword. This supplies a direct bijective proof of
+an already resolved arrow-Wilf equivalence. Arbitrary classical-pattern
+lifts and their counting transform follow, but their equalities and even
+the existence of subword-preserving bijections also have standard
+independent counting proofs. We make that distinction explicit and give
+two obstructions to simpler invariant-preserving alternatives.
+\end{abstract}
+
+\section{Definitions and main result}
+In standard cycle form each cycle begins with its largest element, and cycles are ordered by increasing largest elements. The Foata map \(\theta\) erases the parentheses. For a one-line permutation \(\pi\), put \(\hpi=\theta^{-1}(\pi)\); its cycles are the blocks cut before each left-to-right maximum. Throughout, a \emph{fixed point} means a fixed point of \(\hpi\), equivalently a singleton block in this factorization. It need not be a fixed point of the function represented by the one-line word \(\pi\).
+
+For a value set \(E\), \(\subw{\pi}{E}\) is the subword consisting of entries in \(E\), in their original order. Integer addition to a word is letterwise. Empty words are allowed.
+
+\begin{theorem}[Extreme fixed-point transfer]\label{thm:main}
+For every \(n\ge0\), there is an explicit bijection \(F_n:\Sn\to\Sn\), with explicit inverse, fixing every \(\pi\) with \(\Fix(\hpi)=\varnothing\). Otherwise, if \(m=\max\Fix(\hpi)\), \(\rho=F_n(\pi)\), and \(b=\min\Fix(\widehat\rho)\), then
+\begin{equation}\label{eq:word}
+b=n+1-m,\qquad
+\subw{\rho}{\{b+1,\ldots,n\}}
+=b+\subw{\pi}{\{1,\ldots,m-1\}}.
+\end{equation}
+Both algorithms can be implemented in \(O(n)\) time.
+\end{theorem}
+
+Thus an entire word is preserved, not just an avoidance indicator. The theorem does not assert preservation of the number of fixed points or cycles. Numerical reflection of the greatest and least fixed points is classical \cite{DE}. The existence of a map with the subword property also follows from the fiber counts in Section~\ref{sec:kernel}. Our object of study is the specific one-letter realization.
+
+Zhou and Yu \cite{ZY} constrain a subsequence of the one-line word together with equations on \(\hpi\) by an arrow pattern. Their Section 7 asks whether
+\begin{equation}\label{eq:C2}
+|\mathcal S_n(12;3\to3)|=|\mathcal S_n(23;1\to1)|.
+\end{equation}
+PR \#9968 already proves this equality \cite{Prior}. Theorem \ref{thm:main} gives a direct bijective proof and the uniform realization below.
+
+\section{A local word bijection}
+Let \(L,H\) be disjoint finite sets of distinct labels, every label in \(L\) smaller than every label in \(H\). Call them markers and ordinary labels. All words below use each label of \(L\cup H\) exactly once. A singleton refers to the maximum-first Foata factorization of the word in question. Let \(X(L,H)\) consist of the words having no ordinary singleton in their full factorization. Independently, let \(Y(L,H)\) consist of the words whose prefix before the first marker has no singleton in its own factorization; there is no restriction on full-word singletons elsewhere. With no marker, the prefix is the entire word.
+
+\begin{lemma}[One-letter rotation]\label{lem:local}
+There is an explicit bijection \(f:X(L,H)\to Y(L,H)\), with explicit inverse \(g\), preserving the marker subword letter for letter. No order on the markers is imposed.
+\end{lemma}
+\begin{proof}
+If \(L=\varnothing\), both sets are derangement-word sets and use identity. Otherwise take \(w\in X(L,H)\), and let \(U\) be the prefix before the first marker. Every cycle of \(U\), except possibly its final cycle, is also a full cycle of \(w\). Thus \(U\) has at most one singleton, which if present is its final cycle. If it has none, set \(f(w)=w\).
+
+In the other case write \(U=Pa\), with final cycle \((a)\), and write
+\(w=PaTR\), where \(T\) starts at the first marker and ends just before the next letter greater than \(a\), or at the end if none exists. All letters of \(P,T\) are below \(a\); \(T\) is nonempty, and \(aT\) is a full nontrivial cycle. Set
+\begin{equation}\label{eq:local}
+f(PaTR)=PTaR.
+\end{equation}
+Its ordinary prefix is \(P\), which has no singleton, so the output belongs to \(Y\). Letter \(a\) is now a singleton record. Any newly exposed singleton before it is smaller than \(a\). The cycles in \(R\), whose maxima exceed \(a\), are unchanged and contain no ordinary singleton. Hence \(a\) is the greatest ordinary singleton of the output.
+
+Conversely take \(v\in Y\). If it has no ordinary singleton in its full factorization, use identity. Otherwise choose its greatest ordinary singleton \(a\). It cannot lie in the ordinary prefix \(P\), because a full singleton there would also be a singleton in \(P\). Write \(v=PTaR\), with \(P\) ending before the first marker. Now \(T\) is nonempty. Since \(a\) is a record, every preceding letter is smaller; since it is singleton, the first letter of \(R\), if present, is greater. Define \(g(v)=PaTR\). The cycles of \(P\) stay nontrivial, \(aT\) is nontrivial, and no cycle of \(R\) is an ordinary singleton by the maximal choice of \(a\). Thus \(g(v)\in X\). Its prefix before the first marker is \(Pa\), so the forward rule reverses this step. The characterization of the greatest ordinary singleton of \(f(w)\) proves the other inverse composition. Nonidentity outputs have the singleton \(a\), whereas identity outputs have none, so the branches do not collide. Only an ordinary letter is moved; all marker letters retain their order.
+\end{proof}
+
+\section{The global construction}
+Use identity on the empty permutation and on the no-fixed-point sector. Otherwise let \(m=\max\Fix(\hpi)\), \(N=m-1\), \(p=n-m\), \(b=p+1\). Delete singleton \(m\) from \(\pi\), obtaining \(w\) with markers \(L=[m-1]\) and ordinary labels \(H=\{m+1,\ldots,n\}\). The other standard cycles are unchanged. Since none of \(H\) is singleton, \(w\in X(L,H)\).
+
+Apply \(f\), and split \(v=f(w)=UV\) just before the first marker. With no marker, \(V\) is empty. Relabel by
+\[
+r(i)=b+i\ (i<m),\qquad r(h)=h-m\ (h>m),
+\]
+and set
+\begin{equation}\label{eq:global}
+F_n(\pi)=r(U)\,b\,r(V).
+\end{equation}
+The prefix \(r(U)\) uses values below \(b\) and has no singleton, because its relabelling is increasing. The next letter after \(b\), if any, is greater than \(b\); thus \(b\) is a singleton record. Every other low letter after \(b\) is not a record, so it cannot be fixed. Therefore \(b\) is exactly the least fixed point. Preservation of the marker word gives \eqref{eq:word}. The suffix can have several cycles; the argument does not require it to have only one.
+
+For the inverse, let \(b\) be the least fixed point of \(\rho\), set \(m=n+1-b\), and delete \(b\). Replace each \(j<b\) by \(m+j\), and each \(b+i>b\) by marker \(i\). All high values of \(\rho\) were after its record \(b\); its prefix has no singleton by minimality of \(b\). The result therefore lies in \(Y(L,H)\). Apply \(g\), insert singleton \((m)\) into its standard cycle form in the unique place by increasing cycle maxima, and flatten. No ordinary label is singleton, so \(m\) is the greatest fixed point. These operations reverse every forward step, proving Theorem \ref{thm:main}.
+
+Equivalently, the inverse inserts \(m\) immediately before the first label greater than \(m\), or at the end if none exists. When \(m=1\), the forward construction appends \(b=n\), and the inverse restores \(1\) at the beginning. When \(m=n\), it prepends \(b=1\). These rules include \(n=1\).
+
+All required records, singleton tests, prefixes and next-larger values are obtained by linear scans. The local change is one splice. The inverse insertion of \(m\) is a linear merge into the already ordered cycle maxima, requiring no sorting. This gives \(O(n)\) time and \(O(n)\) output space.
+
+\paragraph{Example.}
+For \(\pi=351264\), the cycles are \((3)(512)(64)\), so \(m=3\).
+Deleting \(3\) gives \(51264\); the local move sends \(5\,12\,64\) to \(12\,5\,64\). Relabelling and inserting \(b=4\) gives
+\(F_6(351264)=456231\).
+The low subword \(12\) becomes the high subword \(56=4+12\).
+The source has one fixed point, whereas the target has two.
+
+\section{Transfer of classical avoidance}
+For a classical pattern \(\sigma\in\mathfrak S_k\), \(k\ge1\), put
+\[
+\alpha_\sigma=(\sigma;(k+1)\to(k+1)),\qquad
+\beta_\sigma=(\sigma+1;1\to1),
+\]
+where \(\sigma+1\) increases every letter by one. There are no adjacency constraints.
+
+\begin{corollary}\label{cor:patterns}
+For every \(\sigma\), \(\alpha_\sigma\sim\beta_\sigma\). The same \(F_n\) restricts to a bijection between simultaneous avoiders of their respective lifts for any collection \(\Sigma\) of nonempty classical patterns.
+\end{corollary}
+\begin{proof}
+With a fixed point present, absence of \(\alpha_\sigma\) is equivalent to avoidance of \(\sigma\) in the subword below the greatest fixed point \(m\). Use \(m\) as the arrow anchor for necessity; for sufficiency, the values below any other fixed point form a subset of those below \(m\). Dually, absence of \(\beta_\sigma\) is avoidance in the subword above the least fixed point. Equation \eqref{eq:word} preserves these two words by increasing relabelling, simultaneously for every \(\sigma\). With no fixed point, all these arrow patterns are absent.
+\end{proof}
+The case \(\sigma=12\) proves \eqref{eq:C2}; the result also applies to \(\sigma=21\) and all longer classical patterns. It does not preserve full arrow-occurrence multiplicities, because different fixed-point anchors can contribute separately. It does not automatically extend to vincular patterns, whose adjacency is measured in the full word.
+
+\section{Standard fiber counts and their consequences}\label{sec:kernel}
+Let \(K(p,N)\) count \(X(L,H)\) for a prescribed marker subword of length \(N\), with \(|H|=p\). It is independent of that prescribed order.
+
+\begin{proposition}\label{prop:kernel}
+For \(p,N\ge0\),
+\begin{align}
+K(p,N)&=\sum_{j=0}^p(-1)^j\binom pj\frac{(p+N-j)!}{N!}\label{eq:IE}\\
+&=p![z^p]\frac{e^{-z}}{(1-z)^{N+1}}.\label{eq:EGF}
+\end{align}
+In particular \(K(p,0)=d_p\) and \(K(0,N)=1\).
+\end{proposition}
+\begin{proof}
+The total number of words with prescribed marker order is \((p+N)!/N!\).
+For a specified set of \(j\) ordinary singleton cycles, delete them. This leaves an arbitrary word on the remaining labels with the same marker order; reinserting the singleton cycles in standard order is the unique inverse and does not change the order of remaining letters. Thus the count is \((p+N-j)!/N!\). Inclusion--exclusion gives \eqref{eq:IE}; expanding \(e^{-z}\) and the negative binomial series gives \eqref{eq:EGF}.
+\end{proof}
+The positive \(Y\) model is a derangement prefix on some ordinary labels, followed by \(N\) ordered lists of the other labels, one after each marker. For fixed \(N\), its exponential generating function is \(\sum_{p\ge0}K(p,N)z^p/p!=e^{-z}(1-z)^{-N-1}\). Thus the two fiber counts are equal without invoking Lemma~\ref{lem:local}.
+The coefficient is also a derangement polynomial of order \(N+1\) at \(-1\)
+\cite[Eq.\ (2.22)]{Kims}. There is a precise normalization to the standard
+\(r\)-derangement numbers of Wang--Miska--Mez\H{o} \cite[Definition 1, Theorem 3]{WMM}:
+\[
+K(p,N)=\frac{p!}{(p+N)!}D_N(p+N).
+\]
+Here \(D_r(k)\) counts derangements on \(k+r\) labels with \(r\) distinguished
+labels in distinct cycles. Indeed, from the \(Y\) model choose \(N\)
+ordered head labels out of \(p+N\) ordinary labels, in
+\((p+N)!/p!\) ways; place each head after its distinguished root and
+before the corresponding list. The remaining \(p\) labels carry the
+derangement prefix and lists by increasing relabelling. Removing the heads
+reverses this construction. All root cycles are nontrivial, including
+when their lists are empty.
+
+For every prescribed marker word, one could instead rank the \(X\) and
+\(Y\) fibers lexicographically and match equal ranks. This gives an
+explicit, but enumeration-based, alternative to Lemma~\ref{lem:local}.
+Together with the global deletion and insertion it proves existence in
+Theorem~\ref{thm:main}; it does not supply the one-letter rule or linear time.
+Consequently the generality of the subword statement alone is not evidence
+of a new counting method.
+
+Let \(c_N=|\Av_N(\Sigma)|\), \(c_0=1\), and let \(u_n(\Sigma),v_n(\Sigma)\) count the two arrow lifts in Corollary \ref{cor:patterns}.
+
+\begin{corollary}\label{cor:transform}
+For \(n\ge1\),
+\begin{equation}\label{eq:transform}
+u_n(\Sigma)=v_n(\Sigma)=d_n+\sum_{N=0}^{n-1}c_NK(n-1-N,N).
+\end{equation}
+Two collections of nonempty classical patterns are classically Wilf-equivalent if and only if their upper-fixed lifts are arrow-Wilf-equivalent; equivalently, their lower-fixed lifts are arrow-Wilf-equivalent.
+\end{corollary}
+\begin{proof}
+Group by greatest fixed point \(N+1\) and its low subword. Each of the \(c_N\) permitted words occurs \(K(n-1-N,N)\) times. Add the common no-fixed-point sector. Conversely, if two classical count sequences first differ at \(N\), the lifted sequences first differ at \(n=N+1\), since all earlier terms agree and \(K(0,N)=1\). Thus the transform is unit triangular and invertible.
+\end{proof}
+
+
+\section{Comparison with prior work and limits of the contribution}\label{sec:scope}
+
+\subsection{What the prior C2 code already implies}
+The fixed source in \cite{Prior} gives the two C2 fiber counts, with
+\(N=m-1\), \(p=n-m\), and reflected least fixed point \(b=p+1\):
+\[
+a_{N,p}=\sum_{k=0}^p\binom pk\binom{N+k}{p}d_k,\qquad
+b_{N,p}=\sum_{r=0}^p\binom pr\binom{N+r-1}{r}r!d_{p-r}.
+\]
+The second formula here is for \(N\ge1\); for \(N=0\), both fibers have
+size \(d_p\). Its pointwise lemmas
+\texttt{positiveTransform\_eq\_signedTransform} and
+\texttt{f2\_inner\_eq\_E\_inner} imply \(a_{N,p}=b_{N,p}\),
+before summing over the extreme fixed point: in the second lemma take
+\(n=N+p+1,t=p\) and reindex \(k=p-r\).
+The binomial rewrite
+\(\binom pk\binom{N+k}p=\binom{N+k}k\binom N{p-k}\)
+identifies the first inner sum with its positive transform.
+
+This equality extends to any prescribed low subword \(q\) without
+changing the counting data. Refill the low-label positions of a source
+word in decreasing order. Every label at least \(m\) retains both its
+record status and whether its next letter is larger (or it ends the word),
+so its singleton status is unchanged. The greatest fixed point remains
+\(m\). Refilling those positions with \(q\) is the inverse.
+On the target side, refill the high-label positions in decreasing order;
+every label at most \(b\) likewise retains singleton status, and the
+least fixed point stays \(b\). Refilling with \(b+q\) reverses the operation.
+
+Thus the prior pointwise C2 equality plus this elementary observation
+gives every prescribed-subword fiber equality. Matching equal-size
+finite fibers gives the abstract existence statement, and summing over
+allowed \(q\) gives every classical-pattern consequence.
+These are deductions made here from its source, not claims that the
+prior Lean files explicitly formalize the general statements.
+The prior problem document expressly says that it does not provide
+a direct bijection between the two C2 classes.
+
+\subsection{Two exact obstructions to simpler constructions}
+Write \(q(w)=|\Fix(\theta^{-1}(w))|\).
+
+\begin{proposition}\label{prop:fix}
+No family of bijections satisfying all properties of Theorem~\ref{thm:main}
+can also preserve \(q\) on every permutation.
+\end{proposition}
+\begin{proof}
+Such a family restricts to a bijection \(A_4\to B_4\), since C2 avoidance
+is precisely decrease of the indicated low or high subword.
+Exactly two fixed points on four labels mean two singleton cycles and
+one transposition. The six possibilities, listed by their fixed labels,
+are
+\[
+\begin{array}{c|rrrrrr}
+\text{fixed labels}&1,2&1,3&1,4&2,3&2,4&3,4\\
+\text{word}&1243&1342&1324&2341&2314&2134 .
+\end{array}
+\]
+Of these, \(A_4\) contains exactly \(1243,2341\), whereas \(B_4\)
+contains only \(2134\), as direct inspection of the relevant subwords shows.
+Their \(q=2\) fibers cannot be bijective.
+\end{proof}
+
+Cycle-label complementation, the classical extreme-fixed-point symmetry
+\cite[Eq.\ (8)]{DE}, preserves all cycle lengths, and so fails this test.
+More generally, any composite that preserves the same fixed-point count
+from start to finish fails. This includes transporting fixed-count-preserving
+maps to word coordinates by \(\theta\), and statistically matched
+\(\mathrm{fix}\)-to-\(\mathrm{pix}\)-to-\(\mathrm{fix}\) chains.
+It does not exclude arbitrary composites with a non-preserving step.
+
+\begin{proposition}\label{prop:stable}
+The local bijection cannot in general preserve both color subwords.
+\end{proposition}
+\begin{proof}
+Take \(L=\{1\}\), \(H=\{2,3\}\), and prescribe the high subword \(23\).
+The only words are \(123,213,231\), with Foata blocks
+\((1)(2)(3),(21)(3),(2)(31)\), respectively.
+All have a high singleton, so the \(X\) fiber is empty.
+The \(Y\) fiber contains exactly \(123\), whose prefix before \(1\) is empty.
+A bijection preserving the high word as well as the low word is impossible.
+\end{proof}
+
+Foata--Han's shuffle maps \cite[Theorems 1.1--1.2]{FH1} already preserve
+a full positive subword while moving zeros; their fixed and pixed
+decompositions \cite{FH2} are important related precedents.
+The ordinary derangement subword in those constructions deletes all
+ordinary fixed points; it is not our threshold subword in Foata coordinates.
+A direct two-color encoding followed by stable restoration of both color
+orders cannot work here by Proposition~\ref{prop:stable}.
+The recent restricted fixed/pixed correspondences of Henke--Stephens--Zhuang
+\cite{HSZ} have different domains; their statistically matched
+fix-to-pix-to-fix use is covered by Proposition~\ref{prop:fix}.
+Neither proposition rules out a more elaborate encoding or some other
+existing cycle/list bijection. Subword preservation and moving letters
+are themselves established ideas.
+
+\subsection{Verification, novelty and research scope}
+The proof of Lemma~\ref{lem:local} and its explicit inverse establishes
+all sizes, including empty label sets. Our earlier exhaustive independent
+implementations check the global construction through \(n=9\) and \(n=8\),
+respectively, and the local boundaries separately. A fresh structural
+check verifies all prescribed marker-order fibers through total length
+seven, both obstruction tables, and the normalization to \(r\)-derangements
+on small label sets. These checks audit formulas and code; they do not
+replace the proofs.
+
+The current contribution candidate is specifically the elementary
+one-letter implementation, its inverse and its linear running time.
+C2 itself, the general fiber-count deductions, the kernel, and unit-triangular
+invertibility are not claimed as new mathematical discoveries.
+The two obstructions delimit comparison classes; they are not certificates
+of historical novelty. In the sources read, including the sixteen relevant
+Lean modules at the fixed prior commit, we found no implementation of
+this particular rotation. This is a bounded source comparison, not proof
+that no equivalent construction exists elsewhere.
+\paragraph{Formal-verification update (25 October 2026).}
+The single-letter relation, its unique forward and inverse operations, the global
+fixed-point transfer and literal subword theorem, and the original C2 statement
+have now been checked in Lean 4.33.0. All thirteen local modules passed kernel
+replay. Fourteen key declarations depend only on the standard axioms
+\texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with no proof
+placeholders. We reuse the prior definition, characterization, and fixed-insertion
+modules, but not its counting or final equivalence results. The unique graph is
+packaged noncomputably; this verifies the specified mathematical map, not an
+executable linear-time Lean program or a refinement proof of the Python code.
+Runtime complexity, the full general-pattern API, and the counting formulas are
+not formalized here. External human peer review and publication remain undone;
+formal verification does not establish historical novelty.
+The earlier manuscript's additional distributional calculations remain
+in the dated archive; they are not used to enlarge the present contribution.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{ZY} R.\ D.\ P.\ Zhou and X.\ Yu,
+\emph{Arrow-Wilf equivalences and enumerative results for short arrow patterns},
+arXiv:2609.29392v1, 2026.
+\url{https://arxiv.org/html/2609.29392v1}.
+\bibitem{Prior} The trureturing project, \emph{Prove Zhou--Yu arrow-Wilf equivalence},
+PR \#9968, merged 25 September 2026.
+\url{https://github.com/the-omega-institute/trureturing/pull/9968}.
+Fixed source commit \texttt{d7b1e4e9ad15b458329f9076645d9889060a3a7e};
+\texttt{ArrowWilfDefs.lean}, \texttt{ArrowWilfEquivalence.lean},
+\texttt{ArrowWilfSums.lean} and their ArrowWilf imports;
+problem note \texttt{Problems/zhou-yu-arrow-wilf-equivalence.md}.
+\bibitem{DE} E.\ Deutsch and S.\ Elizalde,
+\emph{The largest and the smallest fixed points of permutations},
+European Journal of Combinatorics 31(5) (2010), 1404--1409.
+\url{https://arxiv.org/abs/0904.2792}.
+\bibitem{WMM} C.\ Wang, P.\ Miska and I.\ Mez\H{o},
+\emph{The r-derangement numbers}, arXiv:1803.04529v1, 2018.
+\url{https://arxiv.org/abs/1803.04529}.
+\bibitem{Kims} T.\ Kim, D.\ S.\ Kim, G.-W.\ Jang and J.\ Kwon,
+\emph{A note on some identities of derangement polynomials},
+Journal of Inequalities and Applications 2018, article 40, Eq.\ (2.22).
+\url{https://link.springer.com/article/10.1186/s13660-018-1636-8}.
+\bibitem{FH1} D.\ Foata and G.-N.\ Han, \emph{Fix-Mahonian Calculus I:
+Two Transformations}, author-hosted manuscript.
+\url{https://irma.math.unistra.fr/~foata/paper/pub104FixTrans.pdf}.
+\bibitem{FH2} D.\ Foata and G.-N.\ Han, \emph{Fix-Mahonian Calculus II:
+Further Statistics}, author-hosted manuscript.
+\url{https://irma.math.unistra.fr/~foata/paper/pub105FixStat.pdf}.
+\bibitem{HSZ} A.\ G.\ Henke, D.\ H.\ Stephens and Y.\ Zhuang,
+\emph{Bijections between pattern-avoiding derangements and desarrangements},
+arXiv:2608.11085v1, 2026.
+\url{https://arxiv.org/html/2608.11085v1}.
+\bibitem{Johnson} Jamar Johnson,
+Account of the Zhou--Yu arrow-Wilf equivalence, version 3, 30 November 2026.
+\url{https://zenodo.org/records/24667879}.
+\end{thebibliography}
+\end{document}

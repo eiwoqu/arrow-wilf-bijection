@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/the-omega-institute/trureturing",
+  "revision": "d7b1e4e9ad15b458329f9076645d9889060a3a7e",
+  "files": {
+    "D5/S3/Combinatorics/ArrowWilfCharacterization.lean": "e421880124da95f4efe012a7b7724004bc79c01ad6100c120130637d7e50ed4f",
+    "D5/S3/Combinatorics/ArrowWilfDefs.lean": "821884df815e34b951d4d35200b4a81cb2fcf19c00925200d4010d0ddeb3171f",
+    "D5/S3/Combinatorics/ArrowWilfFixedInsertion.lean": "36cb18d06a9db8140a18edc080eb106556f08270a18b94b11b91802c7f05dcf6"
+  }
+}

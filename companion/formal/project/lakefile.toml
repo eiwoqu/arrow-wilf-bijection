@@ -1,0 +1,10 @@
+name = "c2_fixed_point_transfer"
+version = "0.1.0"
+defaultTargets = ["FixedPointTransfer"]
+
+[[require]]
+name = "trureturing"
+path = "../vendor/prior"
+
+[[lean_lib]]
+name = "FixedPointTransfer"
